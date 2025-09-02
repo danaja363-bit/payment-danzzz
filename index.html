@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>Simple Payment</title>
+    <link href="" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: url('https://i.postimg.cc/KjGkQqZV/danz-str-background.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: white;
+            text-align: center;
+            overflow-x: hidden;
+            padding: 50px 20px;
+            position: relative;
+        }
+
+        canvas#particles,
+        canvas#snow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .shine {
+            position: absolute;
+            top: -100%;
+            left: -100%;
+            width: 300%;
+            height: 300%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0));
+            transform: rotate(45deg);
+            animation: shine 4s infinite linear;
+            z-index: 0;
+        }
+
+        @keyframes shine {
+            0% {
+                transform: translate(-100%, -100%) rotate(45deg);
+            }
+
+            100% {
+                transform: translate(100%, 100%) rotate(45deg);
+            }
+        }
+
+        #main-content {
+            display: none;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+        }
+
+        .welcome-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            animation: fadeIn 2s forwards;
+            z-index: 9999;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 0.2em;
+            animation: fadeInDown 1s ease-in-out;
+        }
+
+        p {
+            font-size: 1.2em;
+            color: #cbd5e1;
+            animation: fadeInUp 1s ease-in-out;
+        }
+
+        .qr img {
+            width: 220px;
+            border-radius: 12px;
+            margin: 30px auto;
+            transition: transform 0.3s ease;
+        }
+
+        .qr:hover img {
+            transform: scale(1.08);
+        }
+
+        .collapsible-container {
+            max-width: 500px;
+            margin: 30px auto;
+            background-color: rgba(30, 41, 59, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .collapsible {
+            background: linear-gradient(135deg, #5b247a, #1bcedf);
+            color: #fff;
+            cursor: pointer;
+            padding: 14px 20px;
+            width: 100%;
+            font-size: 1.1em;
+            border-radius: 12px;
+            margin-top: 10px;
+            text-align: left;
+            position: relative;
+            border: none;
+            transition: background 0.3s ease;
+        }
+
+        .collapsible::after {
+            content: '▼';
+            position: absolute;
+            right: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .collapsible.active::after {
+            transform: rotate(-180deg);
+        }
+
+        .content {
+            max-height: 0;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(8px);
+            border-radius: 0 0 12px 12px;
+            transition: max-height 0.4s ease, padding 0.3s ease;
+            padding: 0 20px;
+            margin-top: 5px;
+            color: #e0e0e0;
+            font-size: 0.95em;
+            border-left: 2px solid rgba(255, 255, 255, 0.15);
+            border-right: 2px solid rgba(255, 255, 255, 0.15);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .content.open {
+            padding: 15px 20px;
+            max-height: 300px;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 40px;
+            gap: 12px;
+        }
+
+        .btn-link,
+        .btn-links {
+            padding: 14px 24px;
+            background: linear-gradient(45deg, #9073fa, #574596, #1fd1f9, #271e4a);
+            background-size: 200% 200%;
+            animation: gradientBtn 4s ease infinite;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .btn-pay {
+            padding: 14px 24px;
+            background: linear-gradient(45deg, #9073fa, #574596, #1fd1f9, #271e4a);
+            background-size: 200% 200%;
+            animation: gradientBtn 4s ease infinite;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: 0.3s;
+            margin-top: 20px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-link:hover,
+        .btn-links:hover,
+        .btn-pay:hover {
+            transform: scale(1.08);
+        }
+
+        @keyframes fadeInDown {
+            0% {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes gradientBtn {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .audio-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50px;
+            padding: 10px 15px;
+            z-index: 1000;
+        }
+
+        .audio-control button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 0 5px;
+        }
+
+        .audio-control button:hover {
+            color: #1fd1f9;
+        }
+    </style>
+</head>
+
+<body>
+    <audio id="background-music" loop>
+        <!-- Replace "YOUR_AUDIO_URL_HERE" with your legal audio source -->
+        <source src="YOUR_AUDIO_URL_HERE" type="audio/mp3">
+        <!-- Fallback option -->
+        <source src="https://www.soundjay.com/misc/sounds/magic-chime-02.mp3" type="audio/mp3">
+    </audio>
+    
+    <div class="audio-control">
+        <button onclick="toggleMusic()" id="music-btn">🔊</button>
+    </div>
+
+    <div class="shine"></div>
+    <div id="welcome-message" class="welcome-message">
+        <h1>HAI MAS/MBAK SALAM KENAL SAYA DANZ MARKET</h1>
+        <p>Selamat Datang Di Website Payment.</p>
+        <button id="go-to-payment" class="btn-pay">Payment</button>
+    </div>
+    <div id="main-content">
+        <h1>Payment List</h1>
+        <p>Silakan Pilih Metode Pembayaran Di Bawah</p>
+        
+        <div class="collapsible-container">
+            <button class="collapsible">DANA</button>
+            <div class="content">
+                <p><strong>DANA:</strong> 6283194058051</p>
+                <p><strong>ATAS NAMA:</strong> NURHAYATI</p>
+            </div>
+            <button class="collapsible">GOPAY</button>
+            <div class="content">
+                <p><strong>GOPAY:</strong> TIDAK ADA BG</p>
+                <p><strong>ATAS NAMA:</strong> TIDAK ADA BG</p>
+            </div>
+        </div>
+        <div class="btn-group">
+            <a href="https://wa.me/6283194058051" class="btn-link" target="_blank">WhatsApp</a>
+            <a href="https://instagram.com/izz_zidan" class="btn-link" target="_blank">Instagram</a>
+            <a href="https://chat.whatsapp.com/Fn2sfZcBvF3FwhuL14Alkf" class="btn-link" target="_blank">Join Group</a>
+            <a href="index.html" class="btn-link">Kembali</a>
+        </div>
+    </div>
+
+    <script>
+        let musicPlaying = false;
+        const audio = document.getElementById('background-music');
+        
+        function toggleMusic() {
+            const musicBtn = document.getElementById('music-btn');
+            if (musicPlaying) {
+                audio.pause();
+                musicBtn.textContent = '🔇';
+                musicPlaying = false;
+            } else {
+                audio.play();
+                musicBtn.textContent = '🔊';
+                musicPlaying = true;
+            }
+        }
+
+        // Auto play music when entering payment section
+        document.getElementById('go-to-payment').addEventListener('click', function () {
+            document.getElementById('welcome-message').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+            
+            // Start music
+            if (!musicPlaying) {
+                toggleMusic();
+            }
+        });
+
+        const collapsibles = document.querySelectorAll('.collapsible');
+        collapsibles.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                btn.classList.toggle('active');
+                const content = btn.nextElementSibling;
+                content.classList.toggle('open');
+            });
+        });
+    </script>
+</body>
+
+  </html>
